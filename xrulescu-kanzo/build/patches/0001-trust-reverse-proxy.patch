@@ -11,10 +11,10 @@ else is still refused, so a cross-site page cannot drive the API.
 
 Only set it when a proxy is the sole way into the board.
 diff --git a/src/web.rs b/src/web.rs
-index 0c6ab81..359aa48 100644
+index 114da43..00a51f3 100644
 --- a/src/web.rs
 +++ b/src/web.rs
-@@ -232,6 +232,25 @@ async fn stamp_version(mut res: Response) -> Response {
+@@ -254,6 +254,25 @@ async fn stamp_version(mut res: Response) -> Response {
      res
  }
  
@@ -38,9 +38,9 @@ index 0c6ab81..359aa48 100644
 +}
 +
  /// DNS rebinding needs a domain name the attacker controls, so the board only accepts
- /// `localhost`, IP addresses and, when it listens on the network, this machine's own names.
+ /// `localhost`, IP addresses, the names in `hosts` and, when it listens on the network, this machine's own names.
  struct Guard {
-@@ -315,6 +334,10 @@ impl Guard {
+@@ -350,6 +369,10 @@ impl Guard {
      }
  
      fn allows(&self, host: &str) -> bool {
@@ -48,16 +48,15 @@ index 0c6ab81..359aa48 100644
 +        if trust_proxy() {
 +            return !host.is_empty();
 +        }
-         let (name, port) = match host.rsplit_once(':') {
-             Some((n, p)) if !p.contains(']') => (n, Some(p)),
-             _ => (host, None),
-@@ -359,7 +382,9 @@ async fn protect(State(guard): State<Arc<Guard>>, req: Request, next: Next) -> R
-                 && o.as_bytes()[..7].eq_ignore_ascii_case(b"http://")
-                 && o.as_bytes()[7..].eq_ignore_ascii_case(host.as_bytes())
+         if self.listed(host) {
+             return true;
+         }
+@@ -437,7 +460,8 @@ async fn protect(State(guard): State<Arc<Guard>>, req: Request, next: Next) -> R
+             })
          };
--        guard.allows(host) && header(header::ORIGIN).is_none_or(same_origin) && (guest.is_none() || guard.lan())
-+        let origin_ok = header(header::ORIGIN)
-+            .is_none_or(|o| same_origin(o) || (trust_proxy() && trusted_origin(o, host)));
+         let origin = req.headers().get(header::ORIGIN).and_then(|h| h.to_str().ok());
+-        guard.allows(host) && origin.is_none_or(same_origin) && (guest.is_none() || guard.lan())
++        let origin_ok = origin.is_none_or(|o| same_origin(o) || (trust_proxy() && trusted_origin(o, host)));
 +        guard.allows(host) && origin_ok && (guest.is_none() || guard.lan())
      };
      if let Some(ip) = guest.filter(|_| ok) {
