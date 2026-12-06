@@ -7,7 +7,7 @@ This repository contains the XRulescu Umbrel App Store. This app store is a comm
 | App Name            | Added         | Last Updated    | Updated By | Version |
 |---------------------|---------------|-----------------|------------|---------|
 | InfluxDB            | Aug 15th 2023 | Aug 16th 2023   | XRulescu   | 0.0.1   |
-| Graphana            | Oct 17th 2023 | Oct 17th 2023   | XRulescu   | 0.0.1   |
+| Grafana             | Oct 17th 2023 | Oct 17th 2023   | XRulescu   | 0.0.1   |
 | Waveshare UPS Hat D | Jun 05th 2025 | Nov 11th 2026   | XRulescu   | 0.1.9   |
 | Waveshare UPS Hat E | May 10th 2026 | Nov 11th 2026   | XRulescu   | 0.1.9   |
 | Kanzo               | Nov 04th 2026 | Dec 06th 2026   | XRulescu   | 0.4.4   |
