@@ -10,7 +10,7 @@ services:
   # - GET /api/info → Full JSON API with battery/power metrics
   # - GET /widgets/ups → umbrelOS widget (four-stats: Battery %, Status, Voltage, Power)
   server:
-    image: xr1140/ups_hat_d-api:0.1.9@sha256:60b0d7c102483f5dcbbd601242564bc0ec86046104adbe89e469692f4507b50a
+    image: xr1140/ups_hat_d-api:0.2.0@sha256:62d0b2c1e0b4932fb043ec817cee00ab20448894a0399f9f2b3e4270159ed9ab
     group_add:
       - 1015 # GID-ul grupului i2c pe gazda
     devices:

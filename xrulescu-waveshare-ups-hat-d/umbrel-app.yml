@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 name: Waveshare UPS Hat D
 category: Monitoring
-version: "0.1.9"
+version: "0.2.0"
 tagline: UPS Hat for Raspberry Pi 4.
 icon: https://raw.githubusercontent.com/xr1140/xrulescu-umbrel-store/master/xrulescu-waveshare-ups-hat-d/assets/icon.svg
 description: >
@@ -24,9 +24,10 @@ defaultUsername: ""
 defaultPassword: ""
 torOnly: false
 releaseNotes: |
-  - The image is about half the size: the unused apt packages (`gosu`, `i2c-tools`, `libi2c-dev`, `python3-smbus2`) are gone, and pip and setuptools are stripped after the install. `python3-smbus2` was pulling Debian's Python and its stdlib, which the app never used. 294 MB to 152 MB on arm64.
-  - `i2c-tools` is no longer inside the container; debug the bus from the host with `sudo i2cdetect -y 1`. The app reads it through `smbus2`.
-  - Asset URLs carry the app version, so an update no longer needs a hard reload to pick up new CSS or JavaScript.
+  - The app can schedule a host shutdown when the battery stays low while discharging: after 4 consecutive readings (about 2 minutes) below the threshold while `status` is "Discharging", it runs `sudo shutdown -h +2` on the host over SSH, so the Pi shuts down 2 minutes later. Cancel on the Pi with `sudo shutdown -c`.
+  - The threshold and an on/off flag are stored in the app database and edited from the Auto-shutdown section of the dashboard; changes take effect without a restart. The feature is off until you enable it.
+  - One-time setup: run the bundled setup script on the Pi. Copy it out of the container with `docker cp xrulescu-waveshare-ups-hat-d_server_1:/app/setup_auto_shutdown.sh /tmp/`, then run `sudo bash /tmp/setup_auto_shutdown.sh`. It generates the SSH keypair, installs the public key, adds the sudoers rule, enables the feature at 20%, and restarts the app.
+  - On umbrelOS 1.7 and later the sudoers rule needs overlay persistence; if it does not survive a reboot, run `sudo rugix-ctrl state overlay force-persist true`.
 submitter: XRulescu
 widgets:
   - id: "battery-stats"
